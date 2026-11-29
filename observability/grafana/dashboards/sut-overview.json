@@ -5,10 +5,55 @@
   "time": { "from": "now-15m", "to": "now" },
   "refresh": "5s",
   "panels": [
-    { "type": "row", "title": "HTTP (/api/**)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+    { "type": "row", "title": "JMeter, client side (Backend Listener, 5 s windows)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+    {
+      "type": "timeseries", "title": "Throughput",
+      "gridPos": { "x": 0, "y": 1, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "interval": "5s",
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$tag_transaction",
+        "query": "SELECT mean(\"count\") / 5 FROM \"jmeter\" WHERE \"statut\" = 'all' AND \"transaction\" != 'internal' AND $timeFilter GROUP BY time($__interval), \"transaction\" fill(none)"
+      }]
+    },
+    {
+      "type": "timeseries", "title": "Error rate (all samplers)",
+      "gridPos": { "x": 6, "y": 1, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "interval": "5s",
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "errors",
+        "query": "SELECT sum(\"countError\") / sum(\"count\") FROM \"jmeter\" WHERE \"transaction\" = 'all' AND \"statut\" = 'all' AND $timeFilter GROUP BY time($__interval) fill(none)"
+      }]
+    },
+    {
+      "type": "timeseries", "title": "Response time (all samplers)",
+      "gridPos": { "x": 12, "y": 1, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "interval": "5s",
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$col",
+        "query": "SELECT mean(\"pct50.0\") AS \"p50\", mean(\"pct95.0\") AS \"p95\", mean(\"pct99.0\") AS \"p99\" FROM \"jmeter\" WHERE \"transaction\" = 'all' AND \"statut\" = 'all' AND $timeFilter GROUP BY time($__interval) fill(none)"
+      }]
+    },
+    {
+      "type": "timeseries", "title": "Active threads",
+      "gridPos": { "x": 18, "y": 1, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "interval": "5s",
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$col",
+        "query": "SELECT max(\"maxAT\") AS \"threads\" FROM \"jmeter\" WHERE \"transaction\" = 'internal' AND $timeFilter GROUP BY time($__interval) fill(none)"
+      }]
+    },
+    { "type": "row", "title": "HTTP, server side (/api/**)", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 1 } },
     {
       "type": "timeseries", "title": "Request rate",
-      "gridPos": { "x": 0, "y": 1, "w": 6, "h": 8 },
+      "gridPos": { "x": 0, "y": 10, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
       "targets": [{
@@ -19,7 +64,7 @@
     },
     {
       "type": "timeseries", "title": "Error rate (5xx)",
-      "gridPos": { "x": 6, "y": 1, "w": 6, "h": 8 },
+      "gridPos": { "x": 6, "y": 10, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
       "targets": [{
@@ -30,7 +75,7 @@
     },
     {
       "type": "timeseries", "title": "Mean latency",
-      "gridPos": { "x": 12, "y": 1, "w": 6, "h": 8 },
+      "gridPos": { "x": 12, "y": 10, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
       "targets": [{
@@ -41,7 +86,7 @@
     },
     {
       "type": "timeseries", "title": "Max latency",
-      "gridPos": { "x": 18, "y": 1, "w": 6, "h": 8 },
+      "gridPos": { "x": 18, "y": 10, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
       "targets": [{
@@ -50,10 +95,10 @@
         "legendFormat": "{{application}} {{method}} {{uri}}"
       }]
     },
-    { "type": "row", "title": "Kafka", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 1 } },
+    { "type": "row", "title": "Kafka", "gridPos": { "x": 0, "y": 18, "w": 24, "h": 1 } },
     {
       "type": "timeseries", "title": "Messages processed",
-      "gridPos": { "x": 0, "y": 10, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 19, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
       "targets": [{
@@ -64,7 +109,7 @@
     },
     {
       "type": "timeseries", "title": "Mean processing time",
-      "gridPos": { "x": 12, "y": 10, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 19, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
       "targets": [{
@@ -75,7 +120,7 @@
     },
     {
       "type": "timeseries", "title": "Consumer lag",
-      "gridPos": { "x": 0, "y": 18, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 27, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
       "targets": [{
@@ -86,7 +131,7 @@
     },
     {
       "type": "timeseries", "title": "Messages produced",
-      "gridPos": { "x": 12, "y": 18, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 27, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
       "targets": [{
@@ -95,10 +140,10 @@
         "legendFormat": "{{topic}}"
       }]
     },
-    { "type": "row", "title": "JVM", "gridPos": { "x": 0, "y": 26, "w": 24, "h": 1 } },
+    { "type": "row", "title": "JVM", "gridPos": { "x": 0, "y": 35, "w": 24, "h": 1 } },
     {
       "type": "timeseries", "title": "CPU",
-      "gridPos": { "x": 0, "y": 27, "w": 6, "h": 8 },
+      "gridPos": { "x": 0, "y": 36, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
       "targets": [{
@@ -109,7 +154,7 @@
     },
     {
       "type": "timeseries", "title": "Heap used",
-      "gridPos": { "x": 6, "y": 27, "w": 6, "h": 8 },
+      "gridPos": { "x": 6, "y": 36, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
       "targets": [{
@@ -120,7 +165,7 @@
     },
     {
       "type": "timeseries", "title": "GC time (share of wall time)",
-      "gridPos": { "x": 12, "y": 27, "w": 6, "h": 8 },
+      "gridPos": { "x": 12, "y": 36, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
       "targets": [{
@@ -131,7 +176,7 @@
     },
     {
       "type": "timeseries", "title": "Live threads",
-      "gridPos": { "x": 18, "y": 27, "w": 6, "h": 8 },
+      "gridPos": { "x": 18, "y": 36, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
       "targets": [{
@@ -140,10 +185,10 @@
         "legendFormat": "{{application}}"
       }]
     },
-    { "type": "row", "title": "DB connection pool", "gridPos": { "x": 0, "y": 35, "w": 24, "h": 1 } },
+    { "type": "row", "title": "DB connection pool", "gridPos": { "x": 0, "y": 44, "w": 24, "h": 1 } },
     {
       "type": "timeseries", "title": "Connections (active / pending)",
-      "gridPos": { "x": 0, "y": 36, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 45, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
       "targets": [
@@ -153,7 +198,7 @@
     },
     {
       "type": "timeseries", "title": "Mean connection wait",
-      "gridPos": { "x": 12, "y": 36, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 45, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
       "targets": [{

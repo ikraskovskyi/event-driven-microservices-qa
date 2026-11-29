@@ -7,3 +7,11 @@ datasources:
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+
+  - name: InfluxDB (JMeter)
+    uid: influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      dbName: jmeter
