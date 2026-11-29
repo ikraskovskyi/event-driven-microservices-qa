@@ -37,3 +37,23 @@ Notes:
 - **Don't run it together with the SUT's own stack** (same ports).
 - **SUT version:** `latest` by default. Pin one with `SUT_TAG=sha-<short commit> docker compose up ...`.
 - **Optionally override ports or `SUT_TAG`:** `cp .env.example .env` and edit it (Compose reads `.env` automatically).
+
+RUN=performance/results/$(date +%Y%m%d_%H%M%S)
+jmeter -n -t performance/plans/demo.jmx \
+  -q performance/env/local.properties \
+  -q performance/profiles/capacity-load-profile.properties \
+  -l "$RUN/results.jtl" -j "$RUN/jmeter.log" -e -o "$RUN/report"
+
+# to figure out
+
+- does it make sense to name grafana dashboard as 'backend listener, 5 minutes window' - isn't it clear by graph itself?
+- set stock shouldn't be in throughput
+- env.ppros - comment each value
+- how to setup time windows and what does it mean
+- reorder dashboard services and kafka tiles
+- write a plan, which metrics to gather
+
+
+
+
+

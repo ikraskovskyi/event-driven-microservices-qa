@@ -6,3 +6,7 @@
 *.iml
 .vscode/
 .DS_Store
+
+# jmeter
+performance/results/
+jmeter.log
