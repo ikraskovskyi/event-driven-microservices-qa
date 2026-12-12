@@ -7,6 +7,8 @@ datasources:
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    jsonData:
+      timeInterval: 5s   # same as scrape_interval in prometheus.yml
 
   - name: InfluxDB (JMeter)
     uid: influxdb
