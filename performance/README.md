@@ -1,0 +1,39 @@
+# Restrictions
+
+As this is a learning project, there are some restrictions to consider:
+- No SLAs, usage patterns or production statistics. In a real project they define the test strategy, but a learning app running locally has none.
+- No workload model from production.
+- Results are relative, since the hardware is limited to the local machine. A baseline run serves as the reference for comparison.
+- JMeter and the SUT run on the same machine and compete for resources, so JMeter itself can become the bottleneck.
+- The app is very simplified (backend only), with only three endpoints: place an order, get an order and read the analytics metrics.
+
+# Test plan
+
+1. Identify requirements (there are none, so derive them from measurements)
+   - Run a smoke test to validate the test itself and to get the average response time
+   - Run a capacity load test to find the saturation point: the maximum load the SUT can sustain
+     - use the average response time to calculate the number of JMeter threads needed
+     - run it multiple times to define a thread cap for the Shaper
+     - check that repeated runs give similar results
+     - watch JMeter's own CPU, so a JMeter limit isn't mistaken for an SUT limit
+     - define criteria to capture a saturation point
+     - use the saturation point to propose the acceptable load, and agree on requirements/ACs/SLOs
+2. Model realistic load
+   - write a workload model: peak orders/s, how often a customer checks the order status, how many reporting services poll analytics (assumed numbers, with the reasoning)
+   - build user journeys from it, each in a Transaction Controller to calculate TPS, not only RPS
+     - customer: place an order and check its status
+     - reporting service: polls the analytics metrics periodically
+   - spread orders across products and customers (CSV DataSet), so they don't all update the same stock row
+3. Run other performance test types based on the requirements
+   - create different load profiles
+     - load: the expected load, to check the SLOs
+     - spike: a short burst above capacity, to check recovery and how fast consumer lag drains
+     - soak: the expected load for 20 min, to check for growing heap, DB connections or lag
+4. Analyse the results
+   - include both general performance metrics and Kafka events analysis
+   - after each run, check that the analytics counters match the orders JMeter placed, so no events were lost
+   - find a bottleneck, change one thing (if possible), rerun and compare
+5. Automate
+   - run a short load test on every PR in CI, with pass/fail thresholds (p95, error rate)
+6. Report
+   - Decide on a report format and create it, including all the observations and recommendations.
