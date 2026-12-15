@@ -17,6 +17,7 @@
       "type": "timeseries", "title": "Throughput",
       "gridPos": { "x": 0, "y": 1, "w": 6, "h": 8 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
       "interval": "5s",
       "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
       "targets": [{
@@ -28,8 +29,9 @@
       "type": "timeseries", "title": "Error rate (all samplers)",
       "gridPos": { "x": 6, "y": 1, "w": 6, "h": 8 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
       "interval": "5s",
-      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "axisSoftMin": 0, "axisSoftMax": 0.01 } }, "overrides": [] },
       "targets": [{
         "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "errors",
         "query": "SELECT sum(\"countError\") / sum(\"count\") FROM \"jmeter\" WHERE \"transaction\" = 'all' AND \"statut\" = 'all' AND $timeFilter GROUP BY time($__interval) fill(none)"
@@ -39,6 +41,7 @@
       "type": "timeseries", "title": "Response time (all samplers)",
       "gridPos": { "x": 12, "y": 1, "w": 6, "h": 8 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
       "interval": "5s",
       "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
       "targets": [{
@@ -79,7 +82,7 @@
       "type": "timeseries", "title": "Error rate (5xx)",
       "gridPos": { "x": 6, "y": 10, "w": 6, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [
+      "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "axisSoftMin": 0, "axisSoftMax": 0.01 } }, "overrides": [
         { "matcher": { "id": "byRegexp", "options": "/^order-/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
         { "matcher": { "id": "byRegexp", "options": "/^payment-/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
         { "matcher": { "id": "byRegexp", "options": "/^inventory-/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
@@ -142,6 +145,7 @@
       "type": "timeseries", "title": "Consumer lag",
       "gridPos": { "x": 12, "y": 19, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["mean", "max"], "sortBy": "Max", "sortDesc": true } },
       "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [
         { "matcher": { "id": "byRegexp", "options": "/^order-/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
         { "matcher": { "id": "byRegexp", "options": "/^payment-/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
