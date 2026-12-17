@@ -1,3 +1,29 @@
+# Performance tests
+
+JMeter tests for the order flow of the SUT. Each test sends `POST /api/v1/orders` to order-service. Results stream live to InfluxDB, so the "SUT overview" Grafana dashboard shows client-side (JMeter) and server-side metrics on one timeline.
+
+# How to run
+
+Requires:
+- JMeter 5.6.3
+- JMeter plugins (install with the Plugins Manager):
+  - [Custom Thread Groups](https://jmeter-plugins.org/wiki/ConcurrencyThreadGroup/) (`jpgc-casutg`): Concurrency Thread Group
+  - [Throughput Shaping Timer](https://jmeter-plugins.org/wiki/ThroughputShapingTimer/) (`jpgc-tst`): the Shaper and `__tstFeedback`
+- the PostgreSQL JDBC driver in JMeter's `lib/`, used to set stock before the test
+
+Start the stack first (see the [root README](../README.md)), then specify the needed load profile and run:
+
+```bash
+PROFILE=performance/profiles/capacity-load-profile.properties
+RUN=performance/results/$(date +%Y%m%d_%H%M%S)
+jmeter -n -t performance/plans/place-order.jmx \
+  -q performance/env/local.properties \
+  -q "$PROFILE" \
+  -l "$RUN/results.jtl" -j "$RUN/jmeter.log" -e -o "$RUN/report"
+```
+
+Watch the run in Grafana (http://localhost:3000, "SUT overview"). Afterwards, open `$RUN/report/index.html` for the HTML report. `performance/results/` is gitignored.
+
 # Restrictions
 
 As this is a learning project, there are some restrictions to consider:
