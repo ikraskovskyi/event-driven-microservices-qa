@@ -14,7 +14,7 @@
   "panels": [
     { "type": "row", "title": "JMeter, client side (Backend Listener, 5 s windows)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
     {
-      "type": "timeseries", "title": "Throughput",
+      "type": "timeseries", "title": "Throughput (requests)",
       "gridPos": { "x": 0, "y": 1, "w": 6, "h": 10 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
@@ -22,31 +22,34 @@
       "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
       "targets": [{
         "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$tag_transaction",
-        "query": "SELECT mean(\"count\") / 5 FROM \"jmeter\" WHERE \"statut\" = 'all' AND \"transaction\" != 'internal' AND \"transaction\" !~ /^Set stock/ AND $timeFilter GROUP BY time($__interval), \"transaction\" fill(none)"
+        "query": "SELECT mean(\"count\") / 5 FROM \"jmeter\" WHERE \"statut\" = 'all' AND \"transaction\" != 'internal' AND \"transaction\" != 'all' AND \"transaction\" !~ /^Set stock/ AND \"transaction\" !~ /^(Customer|Reporting) - / AND $timeFilter GROUP BY time($__interval), \"transaction\" fill(none)"
       }]
     },
     {
-      "type": "timeseries", "title": "Error rate (all samplers)",
+      "type": "timeseries", "title": "Error rate (requests)",
       "gridPos": { "x": 6, "y": 1, "w": 6, "h": 10 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
       "interval": "5s",
-      "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "axisSoftMin": 0, "axisSoftMax": 0.01 } }, "overrides": [] },
-      "targets": [{
-        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "errors",
-        "query": "SELECT sum(\"countError\") / sum(\"count\") FROM \"jmeter\" WHERE \"transaction\" = 'all' AND \"statut\" = 'all' AND $timeFilter GROUP BY time($__interval) fill(none)"
-      }]
+      "fieldConfig": { "defaults": { "unit": "percentunit", "displayName": "errors", "custom": { "axisSoftMin": 0, "axisSoftMax": 0.01 } }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "hide": true, "rawQuery": true, "resultFormat": "time_series",
+          "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE \"statut\" = 'ok' AND \"transaction\" != 'internal' AND \"transaction\" != 'all' AND \"transaction\" !~ /^Set stock/ AND \"transaction\" !~ /^(Customer|Reporting) - / AND $timeFilter GROUP BY time($__interval) fill(0)" },
+        { "refId": "B", "hide": true, "rawQuery": true, "resultFormat": "time_series",
+          "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE \"statut\" = 'all' AND \"transaction\" != 'internal' AND \"transaction\" != 'all' AND \"transaction\" !~ /^Set stock/ AND \"transaction\" !~ /^(Customer|Reporting) - / AND $timeFilter GROUP BY time($__interval) fill(none)" },
+        { "refId": "C", "datasource": { "type": "__expr__", "uid": "__expr__" }, "type": "math", "expression": "($B - $A) / $B" }
+      ]
     },
     {
-      "type": "timeseries", "title": "Response time (all samplers)",
+      "type": "timeseries", "title": "p95 response time (requests)",
       "gridPos": { "x": 12, "y": 1, "w": 6, "h": 10 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max"] } },
       "interval": "5s",
       "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
       "targets": [{
-        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$col",
-        "query": "SELECT mean(\"pct50.0\") AS \"p50\", mean(\"pct95.0\") AS \"p95\", mean(\"pct99.0\") AS \"p99\" FROM \"jmeter\" WHERE \"transaction\" = 'all' AND \"statut\" = 'all' AND $timeFilter GROUP BY time($__interval) fill(none)"
+        "refId": "A", "rawQuery": true, "resultFormat": "time_series", "alias": "$tag_transaction",
+        "query": "SELECT mean(\"pct95.0\") FROM \"jmeter\" WHERE \"statut\" = 'all' AND \"transaction\" != 'internal' AND \"transaction\" != 'all' AND \"transaction\" !~ /^Set stock/ AND \"transaction\" !~ /^(Customer|Reporting) - / AND $timeFilter GROUP BY time($__interval), \"transaction\" fill(none)"
       }]
     },
     {
