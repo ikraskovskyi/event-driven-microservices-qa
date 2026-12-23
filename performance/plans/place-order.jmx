@@ -5,23 +5,20 @@
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
         <collectionProp name="Arguments.arguments"/>
       </elementProp>
-      <boolProp name="TestPlan.functional_mode">false</boolProp>
-      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
     </TestPlan>
     <hashTree>
-      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults - Orders">
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
         <intProp name="HTTPSampler.connect_timeout">5000</intProp>
         <intProp name="HTTPSampler.response_timeout">10000</intProp>
-        <stringProp name="HTTPSampler.domain">${__P(orders.host,localhost)}</stringProp>
-        <stringProp name="HTTPSampler.port">${__P(orders.port,8081)}</stringProp>
-        <stringProp name="HTTPSampler.protocol">${__P(orders.protocol,http)}</stringProp>
+        <stringProp name="HTTPSampler.domain">${__P(default.host,localhost)}</stringProp>
+        <stringProp name="HTTPSampler.protocol">${__P(default.protocol,http)}</stringProp>
         <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
           <collectionProp name="Arguments.arguments"/>
         </elementProp>
         <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
       </ConfigTestElement>
       <hashTree/>
-      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Headers - Defaults">
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Headers - Defaults" enabled="true">
         <collectionProp name="HeaderManager.headers">
           <elementProp name="" elementType="Header">
             <stringProp name="Header.name">Content-Type</stringProp>
@@ -30,7 +27,7 @@
         </collectionProp>
       </HeaderManager>
       <hashTree/>
-      <BackendListener guiclass="BackendListenerGui" testclass="BackendListener" testname="InfluxDB Backend Listener">
+      <BackendListener guiclass="BackendListenerGui" testclass="BackendListener" testname="InfluxDB Backend Listener" enabled="true">
         <elementProp name="arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
           <collectionProp name="Arguments.arguments">
             <elementProp name="influxdbMetricsSender" elementType="Argument">
@@ -84,7 +81,7 @@
         <stringProp name="TestPlan.comments">Sends results live to InfluxDB, so Grafana shows JMeter and SUT metrics on one timeline.</stringProp>
       </BackendListener>
       <hashTree/>
-      <JDBCDataSource guiclass="TestBeanGUI" testclass="JDBCDataSource" testname="Inventory DB">
+      <JDBCDataSource guiclass="TestBeanGUI" testclass="JDBCDataSource" testname="Inventory DB" enabled="true">
         <boolProp name="autocommit">true</boolProp>
         <stringProp name="checkQuery"></stringProp>
         <stringProp name="connectionAge">5000</stringProp>
@@ -106,6 +103,7 @@
       <TestFragmentController guiclass="TestFragmentControllerGui" testclass="TestFragmentController" testname="Test Fragment - Requests" enabled="false"/>
       <hashTree>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /api/v1/orders" enabled="true">
+          <stringProp name="HTTPSampler.port">${__P(orders.port,8081)}</stringProp>
           <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
           <stringProp name="HTTPSampler.path">/api/v1/orders</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -129,7 +127,7 @@
         </HTTPSamplerProxy>
         <hashTree/>
       </hashTree>
-      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="setUp - Test data">
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="setUp - Test data" enabled="true">
         <stringProp name="TestPlan.comments">Ensures enough stock for happy-path orders (the DB is reset to initial data on every start)</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -141,7 +139,7 @@
         </elementProp>
       </SetupThreadGroup>
       <hashTree>
-        <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="Set stock 1001">
+        <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="Set stock 1001" enabled="true">
           <stringProp name="dataSource">inventoryDb</stringProp>
           <stringProp name="query">UPDATE inventory SET available_quantity = ${__P(inventory.stock.1001,1000000)}, updated_at = now() WHERE product_id = 1001</stringProp>
           <stringProp name="queryArguments"></stringProp>
@@ -166,7 +164,7 @@
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="TG - Smoke (1 user)">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="TG - Smoke (1 user)" enabled="true">
         <stringProp name="TestPlan.comments">Checks that the SUT and the plan work before the load test. Set smoke.threads=0 to skip.</stringProp>
         <stringProp name="ThreadGroup.num_threads">${__P(smoke.threads,1)}</stringProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -186,7 +184,7 @@
           </collectionProp>
         </ModuleController>
         <hashTree/>
-        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="VRT - Debug">
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="VRT - Debug" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
             <name>saveConfig</name>
@@ -224,7 +222,7 @@
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup guiclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroupGui" testclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup" testname="CTG - Capacity Step Load">
+      <com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup guiclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroupGui" testclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup" testname="CTG - Capacity Step Load" enabled="true">
         <elementProp name="ThreadGroup.main_controller" elementType="com.blazemeter.jmeter.control.VirtualUserController"/>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <stringProp name="TargetLevel">${__tstFeedback(Shaper,${__P(threads.start,10)},${__P(threads.max,30)},${__P(threads.spare,10)})}</stringProp>

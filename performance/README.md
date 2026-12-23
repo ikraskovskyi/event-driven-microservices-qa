@@ -11,12 +11,18 @@ Requires:
   - [Throughput Shaping Timer](https://jmeter-plugins.org/wiki/ThroughputShapingTimer/) (`jpgc-tst`): the Shaper and `__tstFeedback`
 - the PostgreSQL JDBC driver in JMeter's `lib/`, used to set stock before the test
 
-Start the stack first (see the [root README](../README.md)), then specify the needed load profile and run:
+Start the stack first (see the [root README](../README.md)), then pick the test's plan and load profile and run:
+
+| Test | Plan | Load profile |
+|---|---|---|
+| Capacity | `place-order.jmx` | `capacity-load-profile.properties` |
+| Load | `order-flow.jmx` | `load-profile.properties` |
 
 ```bash
+PLAN=performance/plans/place-order.jmx
 PROFILE=performance/profiles/capacity-load-profile.properties
 RUN=performance/results/$(date +%Y%m%d_%H%M%S)
-jmeter -n -t performance/plans/place-order.jmx \
+jmeter -n -t "$PLAN" \
   -q performance/env/local.properties \
   -q "$PROFILE" \
   -l "$RUN/results.jtl" -j "$RUN/jmeter.log"
@@ -24,13 +30,21 @@ jmeter -n -t performance/plans/place-order.jmx \
 
 Watch the run in Grafana (http://localhost:3000, "SUT overview"). `performance/results/` is gitignored.
 
-The HTML report isn't built during the run, as it needs a lot of memory right when the test ends. Build it afterwards, ideally once the stack is stopped:
+Build HTML report afterwards, ideally once the stack is stopped:
 
 ```bash
 jmeter -g "$RUN/results.jtl" -o "$RUN/report"
 ```
 
 Then open `$RUN/report/index.html`. In a new terminal, replace `$RUN` with the run's folder, e.g. `performance/results/20261219_181655`.
+
+To leave out the ramps and warm-up, build a second report for a time range (format `yyyyMMddHHmmss`, read the exact times in Grafana):
+
+```bash
+jmeter -g "$RUN/results.jtl" -o "$RUN/report-peak" \
+  -Jjmeter.reportgenerator.start_date=20261222205937 \
+  -Jjmeter.reportgenerator.end_date=20261222210922
+```
 
 # Restrictions
 
