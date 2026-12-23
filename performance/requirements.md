@@ -30,3 +30,5 @@ Pass/fail criteria for one load test run at the peak load.
 | Errors | < 0.1% (5xx and timeouts) | JMeter HTML report, Errors table | A failed order is lost money |
 | Processing time | 95% of orders are processed within ~2s | Status COMPLETED/CANCELLED after the think time | The customer sees the result, not "processing" |
 | No lost orders | All orders are COMPLETED or CANCELLED 1 min after the test ends | Placed orders vs COMPLETED/CANCELLED in DB | A correctness check. A stuck order means a lost sale |
+
+> **Note:** I know 2s processing time is too strict. Let's assume it's our competitive advantage.
