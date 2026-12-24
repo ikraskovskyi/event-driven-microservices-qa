@@ -16,8 +16,6 @@ I followed my [initial notes](#initial-notes), and each step uses the result of 
 3. [Load test](reports/load.md): at the peak, 3 of 4 SLOs pass, and processing time fails because order-service sends events only every 5s.
 4. [Spike test](reports/spike.md): a sudden jump to 2x the peak causes no errors, and the system recovers on its own.
 
-![Load test: every SLO passes except processing time](reports/images/load.png)
-
 ## Initial notes
 
 <details>
