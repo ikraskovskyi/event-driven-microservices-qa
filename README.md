@@ -4,11 +4,15 @@ QA learning project. The system under test (SUT) is [event-driven-microservices]
 
 5 Spring Boot microservices communicating asynchronously over Kafka (choreography saga, transactional outbox, database per service).
 
-So far the repo runs the SUT locally with Docker Compose, monitored with Prometheus and Grafana. Tests will be added step by step.
+The repo runs the SUT locally with Docker Compose, monitored with Prometheus and Grafana.
 
-The SUT runs from prebuilt images (`ghcr.io/ikraskovskyi/event-driven-microservices/<service>`). No source code needed.
+Its services come from prebuilt images (`ghcr.io/ikraskovskyi/event-driven-microservices/<service>`), so no source code is needed.
 
-# How to run
+## Tests
+
+- [Performance](performance/README.md): JMeter tests for the order flow.
+
+## How to run
 
 Requires only Docker with Compose v2.
 
@@ -37,3 +41,13 @@ Notes:
 - **Don't run it together with the SUT's own stack** (same ports).
 - **SUT version:** `latest` by default. Pin one with `SUT_TAG=sha-<short commit> docker compose up ...`.
 - **Optionally override ports or `SUT_TAG`:** `cp .env.example .env` and edit it (Compose reads `.env` automatically).
+
+## Use of AI
+
+I used Claude Code to speed up the SUT setup, cut boilerplate, and as a learning tool.
+
+My part:
+- Planned the approach and made the testing decisions.
+- Reviewed and checked each output against the running system.
+- Found the AI's mistakes and steered it to the fixes.
+- Worked step by step over many sessions, not from one prompt.
